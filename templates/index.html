@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Naukri Automation Control Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.8)); }
+      50% { opacity: 0.4; filter: drop-shadow(0 0 2px rgba(16, 185, 129, 0.2)); }
+    }
+    .pulse-green { animation: pulse-glow 2s infinite ease-in-out; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(30, 41, 59, 0.5); }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500 selection:text-black">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-[#0e1424]/90 backdrop-blur sticky top-0 z-50 px-6 py-3.5 flex items-center justify-between shadow-xl">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-lg shadow-lg shadow-emerald-500/20">
+        🤖
+      </div>
+      <div>
+        <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-2">
+          Naukri Automation
+          <span class="text-xs px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Control Center</span>
+        </h1>
+        <p class="text-xs text-slate-400">Intelligent Questionnaire & Dynamic Route Handler</p>
+      </div>
+    </div>
+
+    <!-- Live Status Pill -->
+    <div class="flex items-center space-x-3">
+      <div id="status-pill" class="flex items-center space-x-2 bg-emerald-950/60 border border-emerald-500/30 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-400 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-green"></span>
+        <span id="status-text">Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <div class="flex flex-col lg:flex-row min-h-[calc(100vh-65px)]">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full lg:w-64 bg-[#0d1322] border-r border-slate-800/80 p-4 flex flex-col justify-between shrink-0">
+      <nav class="space-y-1.5">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="text-base">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button onclick="switchTab('profile')" id="nav-profile" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-slate-800/50 hover:text-slate-200">
+          <span class="text-base">👤</span>
+          <span>Candidate Profile</span>
+        </button>
+        <button onclick="switchTab('telegram')" id="nav-telegram" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-slate-800/50 hover:text-slate-200">
+          <span class="text-base">🔔</span>
+          <span>Telegram Alerts</span>
+        </button>
+        <button onclick="switchTab('settings')" id="nav-settings" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-slate-800/50 hover:text-slate-200">
+          <span class="text-base">⚙️</span>
+          <span>Settings</span>
+        </button>
+        <button onclick="switchTab('reports')" id="nav-reports" class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-slate-800/50 hover:text-slate-200">
+          <span class="text-base">📑</span>
+          <span>CSV Reports</span>
+        </button>
+      </nav>
+
+      <div class="mt-6 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800/80 text-xs">
+        <div class="flex items-center justify-between text-slate-400 mb-1">
+          <span>Engine Status</span>
+          <span class="text-emerald-400 font-semibold">● Active</span>
+        </div>
+        <div class="text-slate-300 font-mono text-[11px] truncate">Auto Questionnaire v2.4</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-5 lg:p-7 overflow-y-auto custom-scrollbar">
+
+      <!-- ================= TAB: DASHBOARD ================= -->
+      <section id="tab-dashboard" class="space-y-6">
+
+        <!-- HERO CONTROLLER (READY vs RUNNING vs COMPLETED) -->
+        <div class="bg-gradient-to-b from-[#11192e] to-[#0d1424] border border-slate-800 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+          <div class="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <!-- STATE A: READY -->
+          <div id="view-ready" class="space-y-5">
+            <div class="border-b border-slate-800/80 pb-4">
+              <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                Job Search
+              </h2>
+              <p class="text-xs text-slate-400">Launch automated application run on Naukri with custom filters</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">🔍 Keyword</label>
+                <input type="text" id="input-keyword" value="python" class="w-full bg-[#080d1a] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Target Role</label>
+                <input type="text" id="input-role" value="Python Developer" class="w-full bg-[#080d1a] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Pages to Search</label>
+                <input type="number" id="input-pages" value="2" min="1" max="20" class="w-full bg-[#080d1a] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Location</label>
+                <input type="text" id="input-location" value="Chennai" class="w-full bg-[#080d1a] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3 text-xs text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Profile Auto-Bypass</span>
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Questionnaire Auto-Answer</span>
+              </div>
+
+              <button onclick="startRun()" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25 transition transform active:scale-95 flex items-center justify-center gap-2">
+                <span>🚀</span>
+                <span>START AUTOMATION</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STATE B: RUNNING -->
+          <div id="view-running" class="hidden space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 pulse-green"></span>
+                  <span class="text-xs uppercase tracking-widest text-cyan-400 font-bold">Automation Running...</span>
+                </div>
+                <h3 id="running-job-title" class="text-lg font-bold text-white mt-1">Starting engine...</h3>
+                <p id="running-step-text" class="text-xs text-slate-400">Initializing Chrome & Naukri session</p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="togglePause()" id="btn-pause" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-semibold text-xs transition flex items-center gap-1.5">
+                  <span>⏸</span>
+                  <span id="pause-text">PAUSE</span>
+                </button>
+                <button onclick="stopRun()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-semibold text-xs transition flex items-center gap-1.5">
+                  <span>⛔</span>
+                  <span>STOP</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-300">Scanning Progress</span>
+                <span id="progress-percent" class="text-emerald-400 font-mono">0%</span>
+              </div>
+              <div class="w-full bg-slate-900 rounded-full h-3 p-0.5 border border-slate-800 overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-emerald-500 via-cyan-400 to-emerald-400 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 text-center font-mono text-xs">
+              <div class="bg-[#080d1a] border border-slate-800 p-2.5 rounded-xl">
+                <span class="block text-slate-400 font-sans text-[11px]">Jobs scanned</span>
+                <span id="stat-scanned" class="text-base font-bold text-white">0</span>
+              </div>
+              <div class="bg-[#080d1a] border border-slate-800 p-2.5 rounded-xl">
+                <span class="block text-slate-400 font-sans text-[11px]">Jobs matched</span>
+                <span id="stat-matched" class="text-base font-bold text-cyan-400">0</span>
+              </div>
+              <div class="bg-[#080d1a] border border-slate-800 p-2.5 rounded-xl">
+                <span class="block text-slate-400 font-sans text-[11px]">Auto applied</span>
+                <span id="stat-applied" class="text-base font-bold text-emerald-400">0</span>
+              </div>
+              <div class="bg-[#080d1a] border border-slate-800 p-2.5 rounded-xl">
+                <span class="block text-slate-400 font-sans text-[11px]">External sites</span>
+                <span id="stat-external" class="text-base font-bold text-sky-400">0</span>
+              </div>
+              <div class="bg-[#080d1a] border border-slate-800 p-2.5 rounded-xl col-span-2 sm:col-span-1">
+                <span class="block text-slate-400 font-sans text-[11px]">Manual action</span>
+                <span id="stat-manual" class="text-base font-bold text-amber-400">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATE C: COMPLETED -->
+          <div id="view-completed" class="hidden text-center py-4 space-y-5">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-2xl shadow-lg">
+              🎉
+            </div>
+            <div>
+              <h3 class="text-xl font-extrabold text-white">Automation Completed</h3>
+              <p class="text-xs text-slate-400 mt-1">All pages finished and reports dispatched.</p>
+            </div>
+
+            <!-- Big Summary -->
+            <div class="max-w-md mx-auto grid grid-cols-3 gap-3 bg-[#080d1a] border border-slate-800 p-4 rounded-2xl">
+              <div class="border-r border-slate-800 pr-2">
+                <span class="block text-2xl font-black text-emerald-400 font-mono" id="hero-applied">0</span>
+                <span class="text-xs text-slate-400 font-medium">Applied</span>
+              </div>
+              <div class="border-r border-slate-800 pr-2">
+                <span class="block text-2xl font-black text-sky-400 font-mono" id="hero-external">0</span>
+                <span class="text-xs text-slate-400 font-medium">External</span>
+              </div>
+              <div>
+                <span class="block text-2xl font-black text-amber-400 font-mono" id="hero-manual">0</span>
+                <span class="text-xs text-slate-400 font-medium">Manual Action</span>
+              </div>
+            </div>
+
+            <!-- CSV Downloads -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <a href="/api/download/auto" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+                <span>📥</span> Auto Applied CSV
+              </a>
+              <a href="/api/download/external" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+                <span>🔗</span> External Jobs CSV
+              </a>
+              <a href="/api/download/manual" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
+                <span>⚠️</span> Manual Jobs CSV
+              </a>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="resetToReady()" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                🔄 RUN AGAIN
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- BIG 4 STAT CARDS -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-[#10172a] border border-slate-800/80 rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-400">
+              <span>Jobs Scanned</span>
+              <span class="p-1.5 rounded-lg bg-slate-800">🔎</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-white font-mono" id="card-scanned">0</div>
+          </div>
+
+          <div class="bg-[#10172a] border border-slate-800/80 rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between text-xs font-medium text-emerald-400">
+              <span>Auto Applied</span>
+              <span class="p-1.5 rounded-lg bg-emerald-500/10">✅</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-emerald-400 font-mono" id="card-applied">0</div>
+          </div>
+
+          <div class="bg-[#10172a] border border-slate-800/80 rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between text-xs font-medium text-sky-400">
+              <span>External</span>
+              <span class="p-1.5 rounded-lg bg-sky-500/10">🔗</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-sky-400 font-mono" id="card-external">0</div>
+          </div>
+
+          <div class="bg-[#10172a] border border-slate-800/80 rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between text-xs font-medium text-amber-400">
+              <span>Manual</span>
+              <span class="p-1.5 rounded-lg bg-amber-500/10">⚠️</span>
+            </div>
+            <div class="mt-3 text-3xl font-extrabold text-amber-400 font-mono" id="card-manual">0</div>
+          </div>
+        </div>
+
+        <!-- LIVE ACTIVITY -->
+        <div class="bg-[#10172a] border border-slate-800/80 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h3 class="text-sm font-bold text-white uppercase tracking-wider">LIVE ACTIVITY</h3>
+            </div>
+            <span class="text-xs text-slate-400 font-mono" id="feed-count">0 items</span>
+          </div>
+
+          <div class="mt-3 divide-y divide-slate-800/60" id="activity-feed-list">
+            <div class="py-4 text-center text-xs text-slate-500">No activity yet. Click "Start Automation" to begin.</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= TAB: PROFILE ================= -->
+      <section id="tab-profile" class="hidden space-y-6">
+        <div class="bg-[#10172a] border border-slate-800 rounded-2xl p-6 shadow-xl max-w-3xl">
+          <div class="border-b border-slate-800 pb-4 mb-5">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <span>👤</span> Candidate Profile
+            </h2>
+            <p class="text-xs text-slate-400">Default answers for dynamic Naukri recruiter popups.</p>
+          </div>
+
+          <form onsubmit="saveProfileForm(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+                <input type="text" id="prof-name" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Email</label>
+                <input type="email" id="prof-email" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Phone</label>
+                <input type="text" id="prof-phone" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Location / City</label>
+                <input type="text" id="prof-city" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Experience (Years)</label>
+                <input type="text" id="prof-exp" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Notice Period (Days)</label>
+                <input type="text" id="prof-notice" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Current CTC</label>
+                <input type="text" id="prof-current-ctc" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Expected CTC (Lakhs)</label>
+                <input type="text" id="prof-expected-ctc" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              </div>
+            </div>
+
+            <div class="pt-4 flex items-center justify-between border-t border-slate-800">
+              <span id="profile-saved-note" class="text-xs text-emerald-400 hidden">✓ Profile Saved</span>
+              <button type="submit" class="ml-auto px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                💾 SAVE PROFILE
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= TAB: TELEGRAM ================= -->
+      <section id="tab-telegram" class="hidden space-y-6">
+        <div class="bg-[#10172a] border border-slate-800 rounded-2xl p-6 shadow-xl max-w-2xl">
+          <div class="border-b border-slate-800 pb-4 mb-5 flex justify-between items-center">
+            <div>
+              <h2 class="text-lg font-bold text-white flex items-center gap-2"><span>🔔</span> Telegram Notifications</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Real-time alerts with direct job links</p>
+            </div>
+            <span class="text-xs font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800/40 px-2.5 py-1 rounded-full">● Connected</span>
+          </div>
+
+          <form onsubmit="saveTelegramForm(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Bot Token</label>
+              <input type="password" id="tg-token" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Chat ID</label>
+              <input type="text" id="tg-chat-id" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white font-mono">
+            </div>
+
+            <div class="pt-4 flex items-center justify-between border-t border-slate-800">
+              <button type="button" onclick="testTelegram()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+                Test Telegram
+              </button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                SAVE TELEGRAM
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= TAB: SETTINGS ================= -->
+      <section id="tab-settings" class="hidden space-y-6">
+        <div class="bg-[#10172a] border border-slate-800 rounded-2xl p-6 shadow-xl max-w-2xl">
+          <div class="border-b border-slate-800 pb-4 mb-5">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2"><span>⚙️</span> Settings</h2>
+            <p class="text-xs text-slate-400">Account and automation controls</p>
+          </div>
+
+          <form onsubmit="saveSettingsForm(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Naukri Email</label>
+              <input type="email" id="naukri-email" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Naukri Password</label>
+              <input type="password" id="naukri-password" class="w-full bg-[#080d1a] border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white">
+            </div>
+            <div class="pt-2 flex items-center justify-between p-3 rounded-xl bg-[#080d1a] border border-slate-800">
+              <div>
+                <div class="text-xs font-semibold text-white">Headless Mode</div>
+                <div class="text-[11px] text-slate-400">Run browser silently in background</div>
+              </div>
+              <input type="checkbox" id="setting-headless" class="w-4 h-4 rounded text-emerald-500">
+            </div>
+            <div class="pt-4 flex justify-end border-t border-slate-800">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                SAVE SETTINGS
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= TAB: REPORTS ================= -->
+      <section id="tab-reports" class="hidden space-y-6">
+        <div class="bg-[#10172a] border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="border-b border-slate-800 pb-4 mb-5">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2"><span>📑</span> CSV Reports</h2>
+            <p class="text-xs text-slate-400">Export generated reports</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-[#080d1a] border border-slate-800 p-4 rounded-xl">
+              <div class="text-emerald-400 text-sm font-bold">✅ Auto-Applied CSV</div>
+              <div class="text-xs text-slate-400 mt-1">naukri_auto_applied_report.csv</div>
+              <a href="/api/download/auto" class="mt-4 block text-center py-2 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-xs font-semibold rounded-lg border border-emerald-500/30 transition">
+                Download CSV
+              </a>
+            </div>
+            <div class="bg-[#080d1a] border border-slate-800 p-4 rounded-xl">
+              <div class="text-sky-400 text-sm font-bold">🔗 External Apply CSV</div>
+              <div class="text-xs text-slate-400 mt-1">naukri_external_apply_report.csv</div>
+              <a href="/api/download/external" class="mt-4 block text-center py-2 bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 text-xs font-semibold rounded-lg border border-sky-500/30 transition">
+                Download CSV
+              </a>
+            </div>
+            <div class="bg-[#080d1a] border border-slate-800 p-4 rounded-xl">
+              <div class="text-amber-400 text-sm font-bold">⚠️ Manual Action CSV</div>
+              <div class="text-xs text-slate-400 mt-1">naukri_manual_action_report.csv</div>
+              <a href="/api/download/manual" class="mt-4 block text-center py-2 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-xs font-semibold rounded-lg border border-amber-500/30 transition">
+                Download CSV
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    let pollInterval = null;
+
+    function switchTab(tabId) {
+      const tabs = ['dashboard', 'profile', 'telegram', 'settings', 'reports'];
+      tabs.forEach(t => {
+        const tabEl = document.getElementById('tab-' + t);
+        const navEl = document.getElementById('nav-' + t);
+        if (t === tabId) {
+          tabEl.classList.remove('hidden');
+          navEl.className = "w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+        } else {
+          tabEl.classList.add('hidden');
+          navEl.className = "w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-400 hover:bg-slate-800/50 hover:text-slate-200";
+        }
+      });
+    }
+
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config');
+        const cfg = await res.json();
+        
+        // Search
+        document.getElementById('input-keyword').value = cfg.search_keyword || 'python';
+        document.getElementById('input-role').value = cfg.target_role || 'Python Developer';
+        document.getElementById('input-pages').value = cfg.pages_to_search || 2;
+        document.getElementById('input-location').value = cfg.location || 'Chennai';
+        
+        // Profile
+        const p = cfg.candidate_profile || {};
+        document.getElementById('prof-name').value = p.full_name || '';
+        document.getElementById('prof-email').value = p.email || '';
+        document.getElementById('prof-phone').value = p.phone || '';
+        document.getElementById('prof-city').value = p.city || '';
+        document.getElementById('prof-exp').value = p.experience || '0';
+        document.getElementById('prof-notice').value = p.notice_period || '0';
+        document.getElementById('prof-current-ctc').value = p.current_ctc || '0';
+        document.getElementById('prof-expected-ctc').value = p.expected_ctc || '8';
+        
+        // Telegram
+        document.getElementById('tg-token').value = cfg.telegram_bot_token || '';
+        document.getElementById('tg-chat-id').value = cfg.telegram_chat_id || '';
+        
+        // Settings
+        document.getElementById('naukri-email').value = cfg.naukri_email || '';
+        document.getElementById('naukri-password').value = cfg.naukri_password || '';
+        document.getElementById('setting-headless').checked = !!cfg.headless_mode;
+      } catch (err) {
+        console.error('Error loading config:', err);
+      }
+    }
+
+    async function updateStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        
+        // Top status pill
+        const statusPill = document.getElementById('status-pill');
+        const statusText = document.getElementById('status-text');
+        
+        if (data.state === 'running') {
+          statusPill.className = "flex items-center space-x-2 bg-cyan-950/60 border border-cyan-500/30 px-3.5 py-1.5 rounded-full text-xs font-semibold text-cyan-400 shadow-sm";
+          statusText.innerText = data.is_paused ? "Paused" : "Running...";
+        } else if (data.state === 'completed') {
+          statusPill.className = "flex items-center space-x-2 bg-purple-950/60 border border-purple-500/30 px-3.5 py-1.5 rounded-full text-xs font-semibold text-purple-400 shadow-sm";
+          statusText.innerText = "Completed";
+        } else {
+          statusPill.className = "flex items-center space-x-2 bg-emerald-950/60 border border-emerald-500/30 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-400 shadow-sm";
+          statusText.innerText = "Ready";
+        }
+
+        // Switch View
+        const vReady = document.getElementById('view-ready');
+        const vRunning = document.getElementById('view-running');
+        const vCompleted = document.getElementById('view-completed');
+        
+        if (data.state === 'running') {
+          vReady.classList.add('hidden');
+          vRunning.classList.remove('hidden');
+          vCompleted.classList.add('hidden');
+
+          document.getElementById('running-job-title').innerText = data.current_job.title || "Processing...";
+          document.getElementById('running-step-text').innerText = data.current_job.step || "";
+          document.getElementById('progress-bar').style.width = (data.current_job.progress || 0) + "%";
+          document.getElementById('progress-percent').innerText = (data.current_job.progress || 0) + "%";
+          
+          document.getElementById('stat-scanned').innerText = data.stats.scanned;
+          document.getElementById('stat-matched').innerText = data.stats.matched;
+          document.getElementById('stat-applied').innerText = data.stats.applied;
+          document.getElementById('stat-external').innerText = data.stats.external;
+          document.getElementById('stat-manual').innerText = data.stats.manual;
+
+          const pBtn = document.getElementById('btn-pause');
+          const pTxt = document.getElementById('pause-text');
+          if (data.is_paused) {
+            pBtn.className = "px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs transition flex items-center gap-1.5";
+            pTxt.innerText = "RESUME";
+          } else {
+            pBtn.className = "px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-semibold text-xs transition flex items-center gap-1.5";
+            pTxt.innerText = "PAUSE";
+          }
+
+        } else if (data.state === 'completed') {
+          vReady.classList.add('hidden');
+          vRunning.classList.add('hidden');
+          vCompleted.classList.remove('hidden');
+          
+          document.getElementById('hero-applied').innerText = data.stats.applied;
+          document.getElementById('hero-external').innerText = data.stats.external;
+          document.getElementById('hero-manual').innerText = data.stats.manual;
+        } else {
+          vReady.classList.remove('hidden');
+          vRunning.classList.add('hidden');
+          vCompleted.classList.add('hidden');
+        }
+
+        // Stats cards
+        document.getElementById('card-scanned').innerText = data.stats.scanned;
+        document.getElementById('card-applied').innerText = data.stats.applied;
+        document.getElementById('card-external').innerText = data.stats.external;
+        document.getElementById('card-manual').innerText = data.stats.manual;
+
+        // Activity feed
+        renderFeed(data.activity_feed);
+
+      } catch (err) {
+        console.error('Status poll error:', err);
+      }
+    }
+
+    function renderFeed(items) {
+      const list = document.getElementById('activity-feed-list');
+      const count = document.getElementById('feed-count');
+      if (!items || items.length === 0) {
+        list.innerHTML = '<div class="py-4 text-center text-xs text-slate-500">No activity yet. Click "Start Automation" to begin.</div>';
+        count.innerText = "0 items";
+        return;
+      }
+      count.innerText = items.length + " items";
+      list.innerHTML = items.slice(0, 15).map(item => {
+        let badgeStyle = "bg-slate-500/15 text-slate-400 border-slate-500/30";
+        if (item.badge_class === 'emerald') badgeStyle = "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+        if (item.badge_class === 'sky') badgeStyle = "bg-sky-500/15 text-sky-400 border-sky-500/30";
+        if (item.badge_class === 'amber') badgeStyle = "bg-amber-500/15 text-amber-400 border-amber-500/30";
+
+        return `
+          <div class="py-3 flex items-center justify-between gap-3 text-sm">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${badgeStyle} border flex items-center gap-1">
+                <span>${item.icon}</span> ${item.badge}
+              </span>
+              <div>
+                <div class="font-semibold text-white">${item.title}</div>
+                <div class="text-xs text-slate-400">${item.company}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-500 font-mono">${item.time}</div>
+              ${item.url ? `<a href="${item.url}" target="_blank" class="text-[11px] text-sky-400 hover:underline">Open ↗</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function startRun() {
+      const params = {
+        search_keyword: document.getElementById('input-keyword').value,
+        target_role: document.getElementById('input-role').value,
+        pages_to_search: parseInt(document.getElementById('input-pages').value),
+        location: document.getElementById('input-location').value
+      };
+      await fetch('/api/start', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(params)
+      });
+    }
+
+    async function togglePause() {
+      await fetch('/api/pause', {method: 'POST'});
+    }
+
+    async function stopRun() {
+      await fetch('/api/stop', {method: 'POST'});
+    }
+
+    function resetToReady() {
+      fetch('/api/stop', {method: 'POST'});
+    }
+
+    async function saveProfileForm(e) {
+      e.preventDefault();
+      const profile = {
+        full_name: document.getElementById('prof-name').value,
+        email: document.getElementById('prof-email').value,
+        phone: document.getElementById('prof-phone').value,
+        city: document.getElementById('prof-city').value,
+        experience: document.getElementById('prof-exp').value,
+        notice_period: document.getElementById('prof-notice').value,
+        current_ctc: document.getElementById('prof-current-ctc').value,
+        expected_ctc: document.getElementById('prof-expected-ctc').value
+      };
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({candidate_profile: profile})
+      });
+      const note = document.getElementById('profile-saved-note');
+      note.classList.remove('hidden');
+      setTimeout(() => note.classList.add('hidden'), 3000);
+    }
+
+    async function saveTelegramForm(e) {
+      e.preventDefault();
+      const payload = {
+        telegram_bot_token: document.getElementById('tg-token').value,
+        telegram_chat_id: document.getElementById('tg-chat-id').value
+      };
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      alert('Telegram configuration saved!');
+    }
+
+    async function testTelegram() {
+      const res = await fetch('/api/test-telegram', {method: 'POST'});
+      const data = await res.json();
+      if (data.success) {
+        alert('Telegram test alert sent successfully!');
+      } else {
+        alert('Failed to send Telegram alert: ' + data.error);
+      }
+    }
+
+    async function saveSettingsForm(e) {
+      e.preventDefault();
+      const payload = {
+        naukri_email: document.getElementById('naukri-email').value,
+        naukri_password: document.getElementById('naukri-password').value,
+        headless_mode: document.getElementById('setting-headless').checked
+      };
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      alert('Settings saved!');
+    }
+
+    // Init
+    loadConfig();
+    updateStatus();
+    pollInterval = setInterval(updateStatus, 1200);
+  </script>
+</body>
+</html>
+

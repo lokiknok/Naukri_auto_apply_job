@@ -1,0 +1,21 @@
+{
+  "naukri_email": "lohithv0126@gmail.com",
+  "naukri_password": "9043871380@l",
+  "telegram_bot_token": "8855459956:AAEQYEvJ38OFDV7AkrfyfsSAGXU0N7eS4aM",
+  "telegram_chat_id": "6272891729",
+  "headless_mode": false,
+  "search_keyword": "ai",
+  "target_role": "Ai ",
+  "pages_to_search": 4,
+  "location": "",
+  "candidate_profile": {
+    "full_name": "Lohith",
+    "email": "lohithv0126@gmail.com",
+    "phone": "9043871380",
+    "experience": "0",
+    "notice_period": "0",
+    "current_ctc": "0",
+    "expected_ctc": "8",
+    "city": "Tiruppur"
+  }
+}
